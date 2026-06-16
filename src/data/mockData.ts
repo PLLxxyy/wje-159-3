@@ -1,4 +1,12 @@
-import type { TrainInfo, DailyStats, DestinationRank, NoticeItem } from "../types";
+import type {
+  TrainInfo,
+  DailyStats,
+  DestinationRank,
+  NoticeItem,
+  SeatStats,
+  SeatCapacity,
+  SeatAvailability,
+} from "../types";
 
 const destinations = [
   "北京南", "上海虹桥", "广州南", "深圳北", "成都东",
@@ -26,17 +34,45 @@ function generateTrainNo(index: number): string {
   return `${prefix}${num}`;
 }
 
+function generateSeatCapacity(trainType: string): SeatCapacity {
+  if (trainType === "G") {
+    return { secondClass: 1100, firstClass: 180, businessClass: 36 };
+  } else if (trainType === "D") {
+    return { secondClass: 960, firstClass: 140, businessClass: 24 };
+  } else {
+    return { secondClass: 720, firstClass: 90, businessClass: 16 };
+  }
+}
+
+function generateSeats(capacity: SeatCapacity): SeatAvailability {
+  const secondLeft = Math.max(0, Math.floor(capacity.secondClass * (0.02 + Math.random() * 0.35)));
+  const firstLeft = Math.max(0, Math.floor(capacity.firstClass * (0.05 + Math.random() * 0.4)));
+  const businessLeft = Math.max(0, Math.floor(capacity.businessClass * (0.1 + Math.random() * 0.5)));
+  return {
+    secondClass: secondLeft,
+    firstClass: firstLeft,
+    businessClass: businessLeft,
+  };
+}
+
 export function generateTrains(count: number = 18): TrainInfo[] {
   const statuses: TrainInfo["status"][] = ["waiting", "checking", "departed"];
-  return Array.from({ length: count }, (_, i) => ({
-    id: `train-${i}`,
-    trainNo: generateTrainNo(i),
-    destination: destinations[i % destinations.length],
-    departureTime: generateTime(i),
-    gate: gates[i % gates.length],
-    platform: (i % 6) + 1,
-    status: statuses[i % 3],
-  }));
+  return Array.from({ length: count }, (_, i) => {
+    const prefix = trainPrefixes[i % 3];
+    const capacity = generateSeatCapacity(prefix);
+    const seats = generateSeats(capacity);
+    return {
+      id: `train-${i}`,
+      trainNo: generateTrainNo(i),
+      destination: destinations[i % destinations.length],
+      departureTime: generateTime(i),
+      gate: gates[i % gates.length],
+      platform: (i % 6) + 1,
+      status: statuses[i % 3],
+      seats,
+      seatCapacity: capacity,
+    };
+  });
 }
 
 export function generateStats(): DailyStats {
@@ -44,6 +80,35 @@ export function generateStats(): DailyStats {
     totalDepartures: 120 + Math.floor(Math.random() * 40),
     onTimeRate: 92 + Math.random() * 7,
     currentPassengers: 8000 + Math.floor(Math.random() * 4000),
+  };
+}
+
+export function generateSeatStats(trains: TrainInfo[]): SeatStats {
+  let totalCap2 = 0, totalCap1 = 0, totalCapBiz = 0;
+  let totalSold2 = 0, totalSold1 = 0, totalSoldBiz = 0;
+
+  for (const t of trains) {
+    totalCap2 += t.seatCapacity.secondClass;
+    totalCap1 += t.seatCapacity.firstClass;
+    totalCapBiz += t.seatCapacity.businessClass;
+    totalSold2 += (t.seatCapacity.secondClass - t.seats.secondClass);
+    totalSold1 += (t.seatCapacity.firstClass - t.seats.firstClass);
+    totalSoldBiz += (t.seatCapacity.businessClass - t.seats.businessClass);
+  }
+
+  const totalCapacity = totalCap2 + totalCap1 + totalCapBiz;
+  const totalSold = totalSold2 + totalSold1 + totalSoldBiz;
+
+  return {
+    overallLoadRate: totalCapacity > 0 ? (totalSold / totalCapacity) * 100 : 0,
+    secondClassLoadRate: totalCap2 > 0 ? (totalSold2 / totalCap2) * 100 : 0,
+    firstClassLoadRate: totalCap1 > 0 ? (totalSold1 / totalCap1) * 100 : 0,
+    businessClassLoadRate: totalCapBiz > 0 ? (totalSoldBiz / totalCapBiz) * 100 : 0,
+    totalSecondClassSold: totalSold2,
+    totalFirstClassSold: totalSold1,
+    totalBusinessClassSold: totalSoldBiz,
+    totalCapacity,
+    totalSold,
   };
 }
 
@@ -68,4 +133,5 @@ export const notices: NoticeItem[] = [
 
 export const initialTrains = generateTrains(18);
 export const initialStats = generateStats();
+export const initialSeatStats = generateSeatStats(initialTrains);
 export const initialRanks = generateDestinationRanks();

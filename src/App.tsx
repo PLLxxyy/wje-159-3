@@ -6,7 +6,7 @@ import StatsPanel from "./components/StatsPanel";
 import NoticeBar from "./components/NoticeBar";
 
 export default function App() {
-  const { trains, stats, ranks } = useTimer(6000);
+  const { trains, stats, seatStats, ranks } = useTimer(6000);
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
 
   const selectedTrain = trains.find((t) => t.id === selectedTrainId) ?? null;
@@ -37,7 +37,7 @@ export default function App() {
       </div>
 
       <div className="panel-right">
-        <StatsPanel stats={stats} ranks={ranks} />
+        <StatsPanel stats={stats} seatStats={seatStats} ranks={ranks} />
       </div>
 
       <NoticeBar />

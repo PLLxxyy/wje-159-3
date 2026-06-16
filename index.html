@@ -22,7 +22,7 @@
 
     .dashboard {
       display: grid;
-      grid-template-columns: clamp(320px, 20.833vw, 400px) 1fr clamp(300px, 18.75vw, 360px);
+      grid-template-columns: clamp(420px, 27.5vw, 560px) 1fr clamp(300px, 18.75vw, 360px);
       grid-template-rows: 1fr 52px;
       width: 100vw;
       height: 100vh;
@@ -95,24 +95,49 @@
       flex: 1;
       overflow: hidden;
       position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .train-list-header {
+      display: grid;
+      grid-template-columns: 92px 1fr 72px 60px 1fr;
+      gap: 4px;
+      align-items: center;
+      padding: 8px 16px;
+      font-size: 11px;
+      color: #5580aa;
+      background: rgba(0, 180, 255, 0.05);
+      border-bottom: 1px solid rgba(0, 180, 255, 0.12);
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
     }
 
     .train-list {
       position: absolute;
+      top: 38px;
       width: 100%;
       transition: transform 0.5s ease;
     }
 
     .train-item {
       display: grid;
-      grid-template-columns: 80px 1fr 90px 70px;
+      grid-template-columns: 92px 1fr 72px 60px 1fr;
+      gap: 4px;
       align-items: center;
       padding: 10px 16px;
+      height: 88px;
       border-bottom: 1px solid rgba(0, 180, 255, 0.06);
       cursor: pointer;
       transition: background 0.2s;
       font-size: 13px;
     }
+
+    .ti-col-train, .tl-col-train { grid-column: 1; min-width: 0; }
+    .ti-col-dest, .tl-col-dest { grid-column: 2; min-width: 0; }
+    .ti-col-time, .tl-col-time { grid-column: 3; text-align: center; min-width: 0; }
+    .ti-col-gate, .tl-col-gate { grid-column: 4; text-align: center; min-width: 0; }
+    .ti-col-seats, .tl-col-seats { grid-column: 5; min-width: 0; }
 
     .train-item:hover {
       background: rgba(0, 180, 255, 0.08);
@@ -144,6 +169,55 @@
       color: #8899aa;
       text-align: center;
       font-size: 12px;
+    }
+
+    .seats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      align-content: center;
+    }
+
+    .seat-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 50px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .seat-high {
+      background: rgba(0, 255, 136, 0.1);
+      color: #00ff88;
+      border-color: rgba(0, 255, 136, 0.3);
+    }
+
+    .seat-mid {
+      background: rgba(255, 200, 0, 0.1);
+      color: #ffc800;
+      border-color: rgba(255, 200, 0, 0.3);
+    }
+
+    .seat-low {
+      background: rgba(255, 120, 40, 0.1);
+      color: #ff8a3d;
+      border-color: rgba(255, 120, 40, 0.3);
+    }
+
+    .seat-critical {
+      background: rgba(255, 60, 60, 0.12);
+      color: #ff5e5e;
+      border-color: rgba(255, 60, 60, 0.35);
+      animation: pulse-red 1.2s infinite;
+    }
+
+    @keyframes pulse-red {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
     }
 
     .train-status {
@@ -223,6 +297,33 @@
       color: #8899aa;
       margin-bottom: 8px;
       font-weight: 500;
+    }
+
+    .seat-class-stat {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(0, 180, 255, 0.08);
+      border-radius: 6px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .seat-class-stat .sc-label {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .seat-class-stat .sc-rate {
+      font-size: 18px;
+      font-weight: 700;
+      color: #e0e6f0;
+      line-height: 1.2;
+    }
+
+    .seat-class-stat .sc-sub {
+      font-size: 10px;
+      color: #5a6a7a;
+      margin-top: 2px;
     }
 
     /* Notice bar */
